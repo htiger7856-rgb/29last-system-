@@ -1,0 +1,24 @@
+{
+  "name": "Zubair Medicine Billing",
+  "short_name": "ZMC Billing",
+  "description": "Zubair Medicine Company Billing & Invoice System",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F3F5FA",
+  "theme_color": "#16A37A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

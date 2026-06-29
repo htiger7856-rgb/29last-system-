@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asad Software Engineer — Billing System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#16A37A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Asad Billing" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">💊</span>
+        <div id="header-company-info">
+          <h1 id="header-company-name">Asad Software Engineer</h1>
+          <p id="header-company-address">Head Office: Lahore &nbsp;|&nbsp; Office: Lahore</p>
+        </div>
+      </div>
+      <div id="active-profile-badge"></div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" id="tab-btn-products" onclick="switchTab('products')">📦 Products</button>
+      <button class="tab" id="tab-btn-invoice" onclick="switchTab('invoice')">🧾 Invoice</button>
+      <button class="tab" id="tab-btn-history" onclick="switchTab('history')">📚 History</button>
+      <button class="tab" id="tab-btn-companies" onclick="switchTab('companies')">🏢 Companies</button>
+    </div>
+
+    <!-- =================== PRODUCTS =================== -->
+    <section id="section-products" class="section active">
+      <div class="card">
+        <h2 class="card-title" id="prod-form-title">➕ Naya Product Add Karo</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Product ka Naam</label>
+            <input type="text" id="prod-name" placeholder="e.g. Mxn Cap" />
+          </div>
+          <div class="field field-sm">
+            <label>Rate (PKR)</label>
+            <input type="number" id="prod-rate" placeholder="e.g. 3.50" step="0.01" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveProduct()">💾 Save</button>
+          <button class="btn btn-outline" id="cancel-btn" style="display:none;" onclick="cancelEdit()">✕ Cancel</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">📋 Products List <span class="badge" id="prod-count">0</span></h2>
+        <div id="prod-table-wrap"><div class="empty-state">Koi product nahi.</div></div>
+      </div>
+    </section>
+
+    <!-- =================== INVOICE =================== -->
+    <section id="section-invoice" class="section">
+
+      <div class="card">
+        <h2 class="card-title">📄 Invoice Details</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Customer ka Naam</label>
+            <input type="text" id="inv-customer" placeholder="Customer name" />
+          </div>
+          <div class="field field-sm">
+            <label>Invoice #</label>
+            <input type="text" id="inv-number" placeholder="INV-001" />
+          </div>
+          <div class="field field-sm">
+            <label>Tarikh</label>
+            <input type="date" id="inv-date" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🔍 Product Add Karo</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Product Chunno</label>
+            <select id="inv-product"><option value="">-- Product chunno --</option></select>
+          </div>
+          <div class="field field-sm">
+            <label>Rate (PKR)</label>
+            <input type="number" id="inv-rate" placeholder="Auto" step="0.01" />
+          </div>
+          <div class="field field-sm">
+            <label>Quantity</label>
+            <input type="number" id="inv-qty" placeholder="e.g. 100" />
+          </div>
+          <div class="field field-sm">
+            <label>Disc1 (%)</label>
+            <input type="number" id="inv-item-discount1" placeholder="0" min="0" max="100" step="0.1" value="0" />
+          </div>
+          <div class="field field-sm">
+            <label>Disc2 (%)</label>
+            <input type="number" id="inv-item-discount2" placeholder="0" min="0" max="100" step="0.1" value="0" />
+          </div>
+          <button class="btn btn-primary" onclick="addInvItem()">➕ Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🛒 Invoice Items</h2>
+        <div id="inv-table-wrap"><div class="empty-state">Koi item nahi.</div></div>
+        <div class="totals-area">
+          <div class="discounts-row" style="margin-bottom:0.75rem;">
+            <div class="field field-sm">
+              <label>Tax % (Pori Invoice par)</label>
+              <input type="number" id="inv-global-tax" value="0" min="0" max="100" step="0.1" oninput="calcTotals()" />
+            </div>
+          </div>
+          <div id="summary-box"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="downloadInvoicePDF()">⬇️ PDF Download</button>
+        <button class="btn btn-primary" onclick="saveInvoiceToHistory()" style="background:var(--grad-blue);border-color:transparent;box-shadow:0 3px 10px rgba(46,143,224,0.3);">💾 Invoice Save Karo</button>
+        <button class="btn btn-danger" onclick="clearInvoice()">🗑️ Clear</button>
+      </div>
+    </section>
+
+    <!-- =================== HISTORY =================== -->
+    <section id="section-history" class="section">
+      <div class="card">
+        <h2 class="card-title">📚 Invoice History <span class="badge" id="history-count">0</span></h2>
+        <div id="history-table-wrap"><div class="empty-state">Koi saved invoice nahi.</div></div>
+      </div>
+    </section>
+
+    <!-- =================== COMPANIES =================== -->
+    <section id="section-companies" class="section">
+      <div class="card">
+        <h2 class="card-title" id="comp-form-title">➕ Naya Company Profile</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Company ka Naam</label>
+            <input type="text" id="comp-name" placeholder="e.g. Asad Software Engineer" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field field-sm">
+            <label>Head Office</label>
+            <input type="text" id="comp-head-office" placeholder="e.g. Lahore" />
+          </div>
+          <div class="field field-sm">
+            <label>Branch Office</label>
+            <input type="text" id="comp-branch" placeholder="e.g. Karachi" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveCompany()">💾 Save Company</button>
+          <button class="btn btn-outline" id="comp-cancel-btn" style="display:none;" onclick="cancelCompanyEdit()">✕ Cancel</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">🏢 Company Profiles <span class="badge" id="comp-count">0</span></h2>
+        <div id="comp-table-wrap"><div class="empty-state">Koi company nahi.</div></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- HISTORY DETAIL MODAL -->
+  <div id="history-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;overflow-y:auto;">
+    <div style="max-width:700px;margin:2rem auto;background:var(--surface);border-radius:var(--radius-lg);padding:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="font-size:16px;font-weight:600;">Invoice Detail</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeHistoryModal()">✕ Band Karo</button>
+      </div>
+      <div id="modal-content"></div>
+      <div class="btn-row" style="margin-top:1rem;">
+        <button class="btn btn-success" onclick="downloadHistoryPDF()">⬇️ PDF Download</button>
+        <button class="btn btn-danger" onclick="deleteHistoryInvoice()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 Asad Software Engineer — Billing System</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => console.log("SW registered"))
+        .catch(err => console.log("SW error:", err));
+    }
+  </script>
+</body>
+</html>
